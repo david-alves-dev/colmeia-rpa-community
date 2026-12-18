@@ -1,0 +1,1107 @@
+/* Dashboard view (painel.html). The header comes from style.css, shared
+   with the office. */
+
+body.painel-page {
+  display: block;
+  overflow: auto;
+  height: auto;
+  min-height: 100%;
+}
+
+/* brand | period picker (centered) | actions */
+.painel-page header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+}
+
+.painel-page header .header-actions {
+  justify-self: end;
+}
+
+.periodos-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#painel {
+  padding: 24px 32px 40px;
+}
+
+.painel-carregando,
+.painel-vazio {
+  color: #8691a2;
+}
+
+.muted {
+  color: #8691a2;
+}
+
+.card {
+  background: #111d2f;
+  border: 1px solid #213450;
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.card-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.card-titulo h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: calc(15px * var(--escala, 1));
+  font-weight: 600;
+  color: #eef0f2;
+}
+
+.card-titulo .muted {
+  font-size: calc(12px * var(--escala, 1));
+}
+
+/* ---- period ---- */
+
+/* the copy of the period picker for phones (see the 640px rule) */
+.painel-topo {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.periodos {
+  display: inline-flex;
+  padding: 3px;
+  background: #111d2f;
+  border: 1px solid #213450;
+  border-radius: 999px;
+}
+
+.periodos button {
+  min-width: 64px;
+  height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #a3abb6;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.periodos button:hover {
+  color: #eef0f2;
+}
+
+.periodos button[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--brand-text, #111);
+  font-weight: 600;
+}
+
+.periodos button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.painel-datas {
+  font-size: 13px;
+  color: #8691a2;
+}
+
+/* ---- big numbers ---- */
+
+/* one card per number; text sizes follow the card (container units) */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 20px;
+  background: #111d2f;
+  border: 1px solid #213450;
+  border-radius: 14px;
+  overflow: hidden;
+  container-type: size;
+}
+
+.tile.heroi {
+  background: linear-gradient(135deg, var(--brand-soft), #111d2f 70%);
+  border-color: var(--brand);
+}
+
+.tile-corpo {
+  min-width: 0;
+}
+
+.tile-numero {
+  font-size: calc(var(--escala, 1) * clamp(18px, min(12cqw, 38cqh), 160px));
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile.heroi .tile-numero {
+  font-size: calc(var(--escala, 1) * clamp(20px, min(14cqw, 44cqh), 190px));
+}
+
+.tile-rotulo {
+  margin-top: 4px;
+  font-size: calc(var(--escala, 1) * clamp(12px, min(4.5cqw, 12cqh), 28px));
+  color: #a3abb6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-variacao {
+  margin-top: 0.6em;
+  font-size: calc(var(--escala, 1) * clamp(11px, min(3.8cqw, 10cqh), 24px));
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* a short card (a short screen, like a tablet lying down): two lines,
+   the number with its change, then the label */
+@container (max-height: 90px) {
+  .tile-corpo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "numero variacao" "rotulo rotulo";
+    align-items: baseline;
+    column-gap: 10px;
+  }
+  .tile-numero,
+  .tile.heroi .tile-numero {
+    grid-area: numero;
+    font-size: calc(var(--escala, 1) * clamp(18px, min(12cqw, 50cqh), 160px));
+    line-height: 1.05;
+  }
+  .tile-rotulo {
+    grid-area: rotulo;
+    margin-top: 2px;
+    font-size: calc(var(--escala, 1) * 12px);
+    white-space: nowrap;
+  }
+  .tile-variacao {
+    grid-area: variacao;
+    margin-top: 0;
+    font-size: calc(var(--escala, 1) * 12px);
+  }
+  .tile-vs {
+    display: none;
+  }
+}
+
+.tile-variacao.sobe {
+  color: #5fd28b;
+}
+
+.tile-variacao.desce {
+  color: #f08a80;
+}
+
+.tile-variacao.igual {
+  color: #8691a2;
+}
+
+/* a short glow when the number goes up live */
+.tile.subiu::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--brand);
+  animation: brilho 1.4s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes brilho {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---- layout: a free grid of cards (GridStack, see painel.js) ---- */
+
+/* the grid's cells carry half the gap each, so the page's padding is smaller */
+#painel:has(> .painel-cards.grid-stack) {
+  padding: 15px 23px;
+}
+
+.painel-cards.grid-stack > .grid-stack-item > .grid-stack-item-content {
+  overflow: hidden;
+}
+
+/* every card fills its cell */
+.painel-cards .grid-stack-item-content > * {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.painel-cards .card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* where a dragged card will land */
+.painel-cards .grid-stack-placeholder > .placeholder-content {
+  background: var(--brand-soft);
+  border: 2px dashed var(--brand);
+  border-radius: 14px;
+}
+
+/* narrow screens (or no GridStack): the cards stacked, numbers two by two */
+.painel-cards.pilha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.painel-cards.pilha > .grid-stack-item {
+  grid-column: 1 / -1;
+}
+
+/* the cards take their item's height; the text size control is for the grid */
+.painel-cards.pilha .grid-stack-item-content {
+  height: 100%;
+}
+
+.painel-cards.pilha {
+  --escala: 1;
+}
+
+.painel-cards.pilha > [data-card="valor"],
+.painel-cards.pilha > [data-card="horas"],
+.painel-cards.pilha > [data-card="execucoes"],
+.painel-cards.pilha > [data-card="taxa"] {
+  grid-column: auto;
+  height: 130px;
+}
+
+/* three numbers (no R$): the first one gets a whole row */
+.painel-cards.pilha > [data-card="horas"]:first-child {
+  grid-column: 1 / -1;
+}
+
+.painel-cards.pilha > [data-card="grafico"] {
+  height: 300px;
+}
+
+.painel-cards.pilha > [data-card="lado"] {
+  height: 480px;
+}
+
+.painel-cards.pilha .ranking-lista {
+  overflow: visible;
+}
+
+/* ---- personalizing ---- */
+
+.painel-edicao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0 9px 6px;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--brand) 12%, #111d2f);
+  border: 1px solid var(--brand);
+  border-radius: 12px;
+  font-size: 13px;
+  color: #d5dae1;
+}
+
+.painel-edicao[hidden] {
+  display: none;
+}
+
+.painel-edicao-acoes,
+.painel-edicao-texto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.painel-edicao-acoes {
+  gap: 10px;
+}
+
+.painel-edicao-texto output {
+  min-width: 42px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.painel-edicao .header-pill {
+  height: 30px;
+}
+
+.painel-edicao .concluir {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-text, #111);
+  font-weight: 600;
+}
+
+#personalizar[aria-pressed="true"],
+#tv-personalizar[aria-pressed="true"] {
+  border-color: var(--brand);
+  color: #fff;
+}
+
+/* while personalizing, a card is grabbed anywhere: a layer over its content
+   keeps clicks (and the embedded office) from taking the mouse */
+body.editando-painel .painel-cards .grid-stack-item-content::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 2px dashed color-mix(in srgb, var(--brand) 70%, transparent);
+  border-radius: 14px;
+  cursor: move;
+}
+
+body.editando-painel .painel-cards .grid-stack-item-content:hover::after {
+  background: color-mix(in srgb, var(--brand) 6%, transparent);
+}
+
+.painel-cards > .grid-stack-item > .ui-resizable-handle {
+  z-index: 6;
+}
+
+/* the corner arrows, light on the dark cards */
+.painel-cards > .grid-stack-item > .ui-resizable-ne,
+.painel-cards > .grid-stack-item > .ui-resizable-nw,
+.painel-cards > .grid-stack-item > .ui-resizable-se,
+.painel-cards > .grid-stack-item > .ui-resizable-sw {
+  filter: invert(1) brightness(1.4);
+}
+
+/* ---- Mix: the live office ---- */
+
+.escritorio-vivo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* "Ao vivo: Financeiro" | status chips (centered) | carousel controls */
+.escritorio-vivo {
+  container-type: inline-size;
+}
+
+.escritorio-vivo .card-titulo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.escritorio-vivo .card-titulo h2 {
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.escritorio-setor {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.escritorio-vivo .escritorio-controles {
+  justify-self: end;
+}
+
+.status-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  font-size: calc(12px * var(--escala, 1));
+}
+
+/* a narrow card: the chips go to their own line, still centered */
+@container (max-width: 820px) {
+  .escritorio-vivo .card-titulo {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 10px;
+  }
+  .escritorio-vivo .status-chips {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+.escritorio-controles {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.escritorio-controles .header-pill {
+  height: 26px;
+  padding: 0 9px;
+}
+
+.escritorio-pontos {
+  display: inline-flex;
+  gap: 5px;
+  margin-right: 6px;
+}
+
+.escritorio-pontos i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2a3e5a;
+  transition: background 0.3s;
+}
+
+.escritorio-pontos i.atual {
+  background: var(--brand);
+}
+
+.escritorio-moldura {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #142339;
+}
+
+.escritorio-moldura iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ---- ranking per robot ---- */
+
+.ranking {
+  container-type: inline-size;
+}
+
+/* a narrow ranking: the savings go under the robot's name */
+@container (max-width: 440px) {
+  .ranking-item {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .ranking-valor {
+    grid-column: 2;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    text-align: left;
+  }
+}
+
+/* the list scrolls inside the card when the card is short */
+.ranking-lista {
+  flex: 1;
+  min-height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #2a3e5a transparent;
+}
+
+.ranking-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 10px;
+}
+
+.ranking-item + .ranking-item {
+  border-top: 1px solid #1b2c45;
+}
+
+.ranking-item.atualizou {
+  animation: atualizou 1.6s ease-out;
+}
+
+@keyframes atualizou {
+  0% {
+    background: var(--brand-soft);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.ranking-avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: #142339;
+  border-radius: 10px;
+}
+
+.ranking-avatar .status-ponto {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #111d2f;
+  transition: background 0.3s;
+}
+
+.ranking-nome {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ranking-nome strong {
+  color: #eef0f2;
+  font-size: calc(14px * var(--escala, 1));
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-nome .muted {
+  font-size: calc(12px * var(--escala, 1));
+}
+
+.ranking-barra {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  background: #172840;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.ranking-barra i {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.ranking-valor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-valor strong {
+  font-size: calc(17px * var(--escala, 1));
+  color: #fff;
+}
+
+.ranking-valor span {
+  font-size: calc(12.5px * var(--escala, 1));
+  color: #a3abb6;
+}
+
+.ranking-item.sem-config .ranking-valor span {
+  font-size: calc(12px * var(--escala, 1));
+  color: #74839a;
+}
+
+.status-ponto {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+/* robot sprite, first frame of its strip, pixel-sharp */
+.avatar-robo {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  background: url(assets/robot.png?v=4) 0 0 / 224px 32px no-repeat;
+  image-rendering: pixelated;
+}
+
+.avatar-robo.classico {
+  background-image: url(assets/robot_classico.png?v=1);
+}
+
+.avatar-robo.cobra {
+  background-image: url(assets/robot_cobra.png?v=1);
+}
+
+/* ---- chart ---- */
+
+/* the chart grows to the height of its row */
+.grafico {
+  display: flex;
+  flex-direction: column;
+}
+
+.grafico-area {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  padding-bottom: 22px;
+}
+
+.grafico-barras {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  border-bottom: 1px solid #2a3e5a;
+}
+
+.grafico-coluna {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  outline: none;
+}
+
+.grafico-coluna i {
+  display: block;
+  width: 100%;
+  background: var(--brand);
+  border-radius: 4px 4px 0 0;
+  transition: height 0.6s ease, filter 0.15s;
+}
+
+.grafico-vazio {
+  margin: auto 0;
+  text-align: center;
+}
+
+/* the period's last bar is still filling up */
+.grafico-coluna i.parcial {
+  background: repeating-linear-gradient(135deg, var(--brand) 0 4px, color-mix(in srgb, var(--brand) 55%, #111d2f) 4px 7px);
+}
+
+.grafico-coluna:hover i,
+.grafico-coluna:focus-visible i {
+  filter: brightness(1.2);
+}
+
+.grafico-coluna:focus-visible {
+  box-shadow: 0 0 0 2px var(--brand);
+  border-radius: 4px;
+}
+
+.grafico-x {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 5px;
+  transform: translateX(-50%);
+  font-size: calc(11px * var(--escala, 1));
+  color: #8691a2;
+  white-space: nowrap;
+}
+
+.painel-dica {
+  position: fixed;
+  z-index: 30;
+  padding: 6px 10px;
+  background: #0b1424;
+  border: 1px solid #2a3e5a;
+  border-radius: 8px;
+  color: #eef0f2;
+  font-size: calc(12.5px * var(--escala, 1));
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- live feed ---- */
+
+.ao-vivo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* the feed doesn't add height: it fills what the row has and scrolls */
+.feed-caixa {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.pulso-vivo {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2ecc71;
+  box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.6);
+  animation: pulsar 2s infinite;
+}
+
+@keyframes pulsar {
+  70% {
+    box-shadow: 0 0 0 8px rgba(46, 204, 113, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+  }
+}
+
+.ao-vivo-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-bottom: 12px;
+  font-size: calc(13px * var(--escala, 1));
+  color: #a3abb6;
+}
+
+.ao-vivo-resumo b {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.ao-vivo-resumo .com-erro b {
+  color: #f08a80;
+}
+
+.feed {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #2a3e5a transparent;
+}
+
+.feed::-webkit-scrollbar {
+  width: 8px;
+}
+
+.feed::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.feed::-webkit-scrollbar-thumb {
+  background: #2a3e5a;
+  border-radius: 4px;
+}
+
+.feed-item {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 8px 2px;
+  border-top: 1px solid #1b2c45;
+}
+
+.feed-item .status-ponto {
+  margin-top: 5px;
+}
+
+.feed-item.novo {
+  animation: entrar 0.5s ease-out;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+    background: var(--brand-soft);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.feed-texto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  font-size: calc(13px * var(--escala, 1));
+}
+
+.feed-texto strong {
+  color: #e3e5e8;
+  font-weight: 600;
+}
+
+.feed-status {
+  color: #8691a2;
+}
+
+.feed-status.s-success {
+  color: #5fd28b;
+}
+
+.feed-status.s-error {
+  color: #f08a80;
+}
+
+.feed-status.s-working {
+  color: #efca80;
+}
+
+.feed-status.s-waiting {
+  color: #8cc8ee;
+}
+
+.feed-msg {
+  flex-basis: 100%;
+  color: #8691a2;
+  font-size: calc(12px * var(--escala, 1));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed-item time {
+  font-size: calc(12px * var(--escala, 1));
+  color: #74839a;
+  white-space: nowrap;
+}
+
+.painel-aviso {
+  margin: 18px 0 0;
+  font-size: calc(13px * var(--escala, 1));
+  color: #8691a2;
+}
+
+.painel-aviso a,
+.painel-vazio a {
+  color: var(--brand-link, var(--brand));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile.subiu::after,
+  .ranking-item.atualizou,
+  .feed-item.novo,
+  .pulso-vivo {
+    animation: none;
+  }
+}
+
+/* ---- narrower screens ---- */
+
+/* the header gets tight: the Personalizar button keeps only its icon */
+@media (max-width: 1500px) {
+  .personalizar-rotulo {
+    display: none;
+  }
+  /* the sides take what they need; the period picker gets the middle */
+  .painel-page header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .periodos-topo {
+    justify-content: center;
+  }
+}
+
+.painel-page .header-actions > * {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  /* the header has no room for the period picker: it moves above the numbers */
+  .periodos-topo {
+    display: none;
+  }
+  .painel-topo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .painel-page header {
+    display: flex;
+    justify-content: space-between;
+  }
+  /* no grid to personalize on narrow screens */
+  #personalizar,
+  #tv-personalizar {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  #painel {
+    padding: 16px 16px 40px;
+  }
+  /* the header keeps the logo, the view switch and the avatar */
+  .painel-page header {
+    padding: 10px 16px;
+  }
+  .painel-page .header-actions {
+    gap: 8px;
+  }
+  .painel-page .header-actions #tv-mode,
+  .painel-page .header-actions #personalizar,
+  .painel-page #conn-status,
+  .painel-page .brand-text,
+  .painel-page #user-name,
+  .painel-page .user-btn .caret {
+    display: none;
+  }
+}
+
+/* ---- TV mode: the numbers alone, bigger, in full screen ---- */
+
+#tv-barra {
+  display: none;
+}
+
+body.tv header {
+  display: none;
+}
+
+/* three columns: the clock and the weather stay in the middle of the screen */
+body.tv #tv-barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 32px;
+  background: #0d1726;
+  border-bottom: 1px solid #213450;
+}
+
+.tv-lado {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.tv-acoes {
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.tv-centro {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  white-space: nowrap;
+}
+
+#tv-periodo {
+  font-size: calc(18px * var(--escala, 1));
+  color: #a3abb6;
+}
+
+#tv-clima {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(18px * var(--escala, 1));
+  color: #a3abb6;
+}
+
+#tv-clima[hidden] {
+  display: none;
+}
+
+#tv-clima .tv-clima-temp {
+  font-size: calc(26px * var(--escala, 1));
+  font-weight: 700;
+  color: #fff;
+}
+
+/* narrower screens: the temperature and the city, no condition text */
+@media (max-width: 1400px) {
+  #tv-clima .tv-clima-condicao {
+    display: none;
+  }
+}
+
+#tv-relogio {
+  font-size: calc(28px * var(--escala, 1));
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+body.tv #painel {
+  max-width: none;
+}
+
+body.tv .painel-topo,
+body.tv .painel-aviso {
+  display: none;
+}
+
+body.tv .ranking-nome strong {
+  font-size: calc(18px * var(--escala, 1));
+}
+
+body.tv .ranking-valor strong {
+  font-size: calc(22px * var(--escala, 1));
+}
+
+body.tv .feed-texto {
+  font-size: calc(15px * var(--escala, 1));
+}
+
+body.tv.tv-parado,
+body.tv.tv-parado * {
+  cursor: none;
+}
+
+/* only 🔊 stays, at the right edge where the exit button was */
+body.tv.tv-parado #tv-sair,
+body.tv.tv-parado #tv-personalizar {
+  display: none;
+}
+
+/* a paired TV (/tv) stays in TV mode */
+body.tela-pareada #tv-sair {
+  display: none !important;
+}

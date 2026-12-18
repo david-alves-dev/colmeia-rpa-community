@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Conectar IA · Escritório de Robôs</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2" />
+  <link rel="stylesheet" href="style.css?v=26" />
+  <link rel="stylesheet" href="admin.css?v=59" />
+  <style>
+    /* the "Permitir" page of the AI connector (conector_oauth.py) */
+    .autorizar-lista { margin: 4px 0 0; padding-left: 20px; text-align: left; display: grid; gap: 6px; font-size: 14px; }
+    .autorizar-destino { font-size: 13px; text-align: left; margin: 0; }
+    .autorizar-destino strong { color: var(--honey, #e5a82e); }
+    .autorizar-aviso { font-size: 12.5px; text-align: left; margin: 0; opacity: 0.85; }
+    .autorizar-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .autorizar-acoes button { width: 100%; }
+    #autorizar-conteudo { display: grid; gap: 12px; }
+  </style>
+</head>
+<body class="page login-page">
+  <main class="login-card">
+    <div class="login-hex-shadow" aria-hidden="true"><span></span></div>
+    <div class="login-hex-glass" aria-hidden="true"></div>
+    <svg class="login-hex-border" viewBox="0 0 86.6 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="hex-borda" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.32" />
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.06" />
+          <stop offset="1" stop-color="#e5a82e" stop-opacity="0.35" />
+        </linearGradient>
+      </defs>
+      <polygon points="43.3,0.6 86,25.3 86,74.7 43.3,99.4 0.6,74.7 0.6,25.3" fill="none" stroke="url(#hex-borda)" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div class="login-conteudo">
+      <div id="login-brand" class="brand login-brand"></div>
+      <h1 id="titulo">Conectar IA</h1>
+      <p id="texto" class="muted">Carregando...</p>
+      <div id="autorizar-conteudo" hidden>
+        <label id="escolha-cliente" class="campo" hidden>
+          <span>Empresa desta conexão</span>
+          <select id="cliente"></select>
+        </label>
+        <ul class="autorizar-lista">
+          <li>Ver os setores, os robôs e as funções da <span data-cliente></span></li>
+          <li id="item-cadastrar">Cadastrar robôs, setores e funções pela conversa</li>
+          <li>Avisar quando uma automação começa e termina (o robô aparece trabalhando no escritório)</li>
+        </ul>
+        <p class="autorizar-destino muted">Depois de permitir, você volta para <strong id="destino"></strong>.</p>
+        <p class="autorizar-aviso muted">O que você digitar na conversa com a IA passa pela empresa da IA. Você pode desconectar quando quiser.</p>
+        <div id="erro" class="form-error" role="alert"></div>
+        <div class="autorizar-acoes">
+          <button id="cancelar" type="button" class="btn-sec">Cancelar</button>
+          <button id="permitir" type="button" class="btn-primary">Permitir</button>
+        </div>
+      </div>
+      <p class="login-legal" hidden>
+        <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>
+        ·
+        <a href="/termos.html" target="_blank" rel="noopener">Termos de Uso</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="common.js?v=11"></script>
+  <script>
+    const pedido = new URLSearchParams(location.search).get("pedido") || "";
+    const titulo = document.getElementById("titulo");
+    const texto = document.getElementById("texto");
+    const conteudo = document.getElementById("autorizar-conteudo");
+    const erro = document.getElementById("erro");
+    const botoes = [document.getElementById("permitir"), document.getElementById("cancelar")];
+    const seletor = document.getElementById("cliente");
+
+    api("/publico/marca", { redirectOn401: false })
+      .then((marca) => {
+        aplicarMarca(marca);
+        const brand = document.getElementById("login-brand");
+        if (marca.slug) preencherMarca(brand, marca, "Escritório virtual de robôs");
+        else preencherMarcaColmeia(brand, null, "login-logo");
+      })
+      .catch(() => {});
+
+    async function carregar() {
+      if (!pedido) {
+        texto.textContent = "Link de conexão incompleto. Volte ao aplicativo de IA e conecte de novo.";
+        return;
+      }
+      try {
+        // without a session, api() sends the person to the login and back here
+        const p = await api(`/conector/pedidos/${encodeURIComponent(pedido)}`);
+        titulo.textContent = `Conectar ${p.app}`;
+        const nomeCliente = (nome) => {
+          texto.textContent = `${p.app} quer se conectar à Colmeia RPA da ${nome}, em nome de ${p.usuario}. Ele poderá:`;
+          for (const el of document.querySelectorAll("[data-cliente]")) el.textContent = nome;
+        };
+        nomeCliente(p.cliente.nome);
+        document.getElementById("item-cadastrar").hidden = !p.pode_cadastrar;
+        document.getElementById("destino").textContent = p.destino;
+        if (p.clientes && p.clientes.length > 1) {
+          // the Colmeia RPA team picks which company the connection belongs to
+          seletor.replaceChildren(
+            ...p.clientes.map((c) => Object.assign(document.createElement("option"), { value: c.id, textContent: c.nome, selected: c.id === p.cliente.id })),
+          );
+          seletor.addEventListener("change", () => nomeCliente(seletor.selectedOptions[0].textContent));
+          document.getElementById("escolha-cliente").hidden = false;
+        }
+        conteudo.hidden = false;
+        document.getElementById("permitir").focus();
+      } catch (e) {
+        if (e.status !== 401) texto.textContent = e.message;
+      }
+    }
+
+    async function decidir(permitir) {
+      erro.textContent = "";
+      botoes.forEach((b) => (b.disabled = true));
+      try {
+        const corpo = { permitir };
+        if (!document.getElementById("escolha-cliente").hidden) corpo.cliente_id = Number(seletor.value);
+        const r = await api(`/conector/pedidos/${encodeURIComponent(pedido)}`, { method: "POST", body: corpo });
+        texto.textContent = permitir ? "Conectado! Voltando para o aplicativo de IA..." : "Conexão cancelada.";
+        conteudo.hidden = true;
+        location.href = r.url;
+      } catch (e) {
+        erro.textContent = e.message;
+        botoes.forEach((b) => (b.disabled = false));
+      }
+    }
+
+    document.getElementById("permitir").addEventListener("click", () => decidir(true));
+    document.getElementById("cancelar").addEventListener("click", () => decidir(false));
+    carregar();
+  </script>
+</body>
+</html>

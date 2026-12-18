@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Entrar · Escritório de Robôs</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2" />
+  <link rel="stylesheet" href="style.css?v=26" />
+  <link rel="stylesheet" href="admin.css?v=59" />
+</head>
+<body class="page login-page">
+  <main class="login-card">
+    <!-- hexagon layers: soft shadow, frosted glass, then a thin light border -->
+    <div class="login-hex-shadow" aria-hidden="true"><span></span></div>
+    <div class="login-hex-glass" aria-hidden="true"></div>
+    <svg class="login-hex-border" viewBox="0 0 86.6 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="hex-borda" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.32" />
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.06" />
+          <stop offset="1" stop-color="#e5a82e" stop-opacity="0.35" />
+        </linearGradient>
+      </defs>
+      <polygon points="43.3,0.6 86,25.3 86,74.7 43.3,99.4 0.6,74.7 0.6,25.3" fill="none" stroke="url(#hex-borda)" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div class="login-conteudo">
+    <div id="login-brand" class="brand login-brand"></div>
+    <h1 id="login-titulo">Entrar</h1>
+    <p id="login-texto" class="muted">Acompanhe seus robôs RPA em tempo real.</p>
+    <form id="login-form" novalidate>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required />
+      <div id="campo-senha">
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" required />
+      </div>
+      <div id="login-erro" class="form-error" role="alert"></div>
+      <!-- self sign-up accounts open only after the e-mail is confirmed (cadastro.py) -->
+      <button id="reenviar-confirmacao" type="button" class="btn-sec login-reenviar" hidden>Reenviar e-mail de confirmação</button>
+      <button id="login-btn" type="submit" class="btn-primary">Entrar</button>
+      <button id="link-esqueci" type="button" class="login-voltar login-link" hidden>Esqueci minha senha</button>
+    </form>
+
+    <!-- "Esqueci minha senha": a link by e-mail (recuperar_senha.py) -->
+    <form id="form-esqueci" novalidate hidden>
+      <label for="email-esqueci">E-mail</label>
+      <input id="email-esqueci" type="email" autocomplete="username" required />
+      <div id="esqueci-erro" class="form-error" role="alert"></div>
+      <button id="esqueci-btn" type="submit" class="btn-primary">Enviar link</button>
+      <a href="login.html" class="login-voltar">Voltar para o login</a>
+    </form>
+    <div id="esqueci-enviado" class="login-2fa" hidden>
+      <p class="login-aviso">Se esse e-mail tiver uma conta, você vai receber em alguns minutos um link para criar uma nova senha. Ele vale por 1 hora.</p>
+      <p class="login-dica">Não chegou? Confira a caixa de spam ou lixo eletrônico.</p>
+      <a href="login.html" class="login-voltar">Voltar para o login</a>
+    </div>
+
+    <!-- two-step verification (Colmeia RPA admins) -->
+    <div id="etapa-configurar" class="login-2fa" hidden>
+      <ol class="login-passos">
+        <li>Instale um app autenticador no celular (Google Authenticator, Microsoft Authenticator, 1Password...).</li>
+        <li>No app, adicione uma conta e leia o QR code:</li>
+      </ol>
+      <img id="qr-2fa" class="login-qr" alt="QR code para o app autenticador" width="185" height="185" />
+      <p class="login-chave">Sem câmera? Digite a chave: <code id="chave-2fa"></code></p>
+    </div>
+    <form id="form-codigo" class="login-2fa" novalidate hidden>
+      <label for="codigo-2fa" id="rotulo-codigo">Código de 6 dígitos</label>
+      <input id="codigo-2fa" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="11" spellcheck="false" />
+      <div id="codigo-erro" class="form-error" role="alert"></div>
+      <button id="codigo-btn" type="submit" class="btn-primary">Confirmar</button>
+      <p id="dica-recuperacao" class="login-dica" hidden>Sem o celular? Digite um dos seus códigos de recuperação.</p>
+      <a href="login.html" class="login-voltar">Voltar</a>
+    </form>
+    <div id="etapa-recuperacao" class="login-2fa" hidden>
+      <ul id="lista-recuperacao" class="login-codigos"></ul>
+      <div class="login-codigos-acoes">
+        <button id="copiar-codigos" type="button" class="btn-sec">Copiar</button>
+        <button id="baixar-codigos" type="button" class="btn-sec">Baixar .txt</button>
+      </div>
+      <label class="login-check"><input id="guardei" type="checkbox" /> Guardei os códigos em um lugar seguro</label>
+      <button id="continuar-recuperacao" type="button" class="btn-primary" disabled>Continuar</button>
+    </div>
+    <p class="login-legal" hidden data-aviso-cookies>
+      <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>
+      ·
+      <a href="/termos.html" target="_blank" rel="noopener">Termos de Uso</a>
+    </p>
+    </div>
+  </main>
+
+  <script src="common.js?v=11"></script>
+  <script>
+    const form = document.getElementById("login-form");
+    const erro = document.getElementById("login-erro");
+    const botao = document.getElementById("login-btn");
+    const campoEmail = document.getElementById("email");
+    const campoSenha = document.getElementById("senha");
+    const blocoSenha = document.getElementById("campo-senha");
+
+    // At app.<domain> (everyone's entry point) the e-mail comes first:
+    // people from a client go on to their own address, which shows their
+    // brand, and type the password there. The Colmeia RPA team stays.
+    let pedirEmailAntes = false;
+    let emailConfirmado = "";
+
+    // e-mail brought from app.<domain> (in the #, never sent to the server)
+    const emailTrazido = new URLSearchParams(location.hash.slice(1)).get("email");
+    if (emailTrazido) {
+      campoEmail.value = emailTrazido;
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+
+    // shown once e-mails can go out (marca.recuperar_senha)
+    let recuperarSenha = false;
+    const linkEsqueci = document.getElementById("link-esqueci");
+
+    function mostrarSenha(mostrar) {
+      blocoSenha.hidden = !mostrar;
+      linkEsqueci.hidden = !(mostrar && recuperarSenha);
+      botao.textContent = mostrar ? "Entrar" : "Continuar";
+    }
+
+    api("/publico/marca", { redirectOn401: false })
+      .then((marca) => {
+        aplicarMarca(marca);
+        recuperarSenha = !!marca.recuperar_senha;
+        mostrarSenha(!blocoSenha.hidden);
+        const brand = document.getElementById("login-brand");
+        if (marca.slug) {
+          // a client's own address: show that client's brand
+          preencherMarca(brand, marca, "Escritório virtual de robôs");
+        } else {
+          preencherMarcaColmeia(brand, null, "login-logo");
+          pedirEmailAntes = true;
+          mostrarSenha(!pedirEmailAntes);
+        }
+        document.title = `Entrar · ${marca.nome}`;
+        (campoEmail.value ? campoSenha : campoEmail).focus();
+      })
+      .catch(() => {});
+
+    // changing the e-mail after the first step asks for it again
+    campoEmail.addEventListener("input", () => {
+      if (pedirEmailAntes && emailConfirmado && campoEmail.value.trim() !== emailConfirmado) {
+        emailConfirmado = "";
+        mostrarSenha(false);
+      }
+    });
+
+    async function continuarComEmail(email) {
+      const r = await api("/publico/entrar", { method: "POST", body: { email }, redirectOn401: false });
+      if (r.destino === "cliente") {
+        // keep where the person was going (e.g. /ativar/?codigo=... to connect a TV)
+        const volta = new URLSearchParams(location.search).get("volta");
+        const busca = volta ? `?${new URLSearchParams({ volta })}` : "";
+        location.href = `${r.url}${busca}#${new URLSearchParams({ email })}`;
+        return;
+      }
+      emailConfirmado = email;
+      mostrarSenha(true);
+      botao.disabled = false;
+      campoSenha.focus();
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      erro.textContent = "";
+      const email = campoEmail.value.trim();
+      const senha = campoSenha.value;
+      const etapaEmail = pedirEmailAntes && !emailConfirmado;
+      if (!email || (!etapaEmail && !senha)) {
+        erro.textContent = etapaEmail ? "Informe seu e-mail." : "Informe e-mail e senha.";
+        return;
+      }
+      botao.disabled = true;
+      botao.textContent = etapaEmail ? "Continuando..." : "Entrando...";
+      try {
+        if (etapaEmail) return await continuarComEmail(email);
+        const r = await api("/auth/login", { method: "POST", body: { email, senha }, redirectOn401: false });
+        if (r.etapa) return iniciarDoisFatores(r);
+        irParaDestino();
+      } catch (err) {
+        erro.textContent = err.message;
+        reenviar.hidden = !(err.status === 403 && err.message.startsWith("Confirme seu e-mail"));
+        botao.disabled = false;
+        botao.textContent = pedirEmailAntes && !emailConfirmado ? "Continuar" : "Entrar";
+      }
+    });
+
+    const reenviar = document.getElementById("reenviar-confirmacao");
+    reenviar.addEventListener("click", async () => {
+      const email = campoEmail.value.trim();
+      reenviar.disabled = true;
+      try {
+        await api("/publico/cadastro/reenviar", { method: "POST", body: { email }, redirectOn401: false });
+        erro.textContent = `Se a conta estiver aguardando confirmação, enviamos um novo link para ${email}. Confira também o spam.`;
+        reenviar.hidden = true;
+      } catch (err) {
+        erro.textContent = err.message;
+      } finally {
+        reenviar.disabled = false;
+      }
+    });
+
+    async function irParaDestino() {
+      const volta = new URLSearchParams(location.search).get("volta");
+      if (!volta) {
+        // a new self sign-up account opens on the first-robot guide (primeiros_passos.py)
+        try {
+          const eu = await api("/auth/me", { redirectOn401: false });
+          if (eu.primeiros_passos && eu.pode_editar) {
+            location.href = "/admin.html#primeiro-robo";
+            return;
+          }
+        } catch {}
+      }
+      location.href = destinoSeguro(volta);
+    }
+
+    // ---- "Esqueci minha senha" ----
+
+    const formEsqueci = document.getElementById("form-esqueci");
+    const campoEmailEsqueci = document.getElementById("email-esqueci");
+    const erroEsqueci = document.getElementById("esqueci-erro");
+    const botaoEsqueci = document.getElementById("esqueci-btn");
+
+    linkEsqueci.addEventListener("click", () => {
+      document.getElementById("login-titulo").textContent = "Esqueci minha senha";
+      document.getElementById("login-texto").textContent =
+        "Digite o e-mail da sua conta e enviaremos um link para você criar uma nova senha.";
+      form.hidden = true;
+      formEsqueci.hidden = false;
+      campoEmailEsqueci.value = campoEmail.value.trim();
+      campoEmailEsqueci.focus();
+    });
+
+    formEsqueci.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      erroEsqueci.textContent = "";
+      const email = campoEmailEsqueci.value.trim();
+      if (!email.includes("@")) {
+        erroEsqueci.textContent = "Informe seu e-mail.";
+        return;
+      }
+      botaoEsqueci.disabled = true;
+      botaoEsqueci.textContent = "Enviando...";
+      try {
+        await api("/publico/esqueci-senha", { method: "POST", body: { email }, redirectOn401: false });
+        document.getElementById("login-titulo").textContent = "Confira seu e-mail";
+        document.getElementById("login-texto").textContent = email;
+        formEsqueci.hidden = true;
+        document.getElementById("esqueci-enviado").hidden = false;
+      } catch (err) {
+        erroEsqueci.textContent = err.message;
+        botaoEsqueci.disabled = false;
+        botaoEsqueci.textContent = "Enviar link";
+      }
+    });
+
+    // ---- two-step verification (Colmeia RPA admins) ----
+
+    const titulo = document.getElementById("login-titulo");
+    const texto = document.getElementById("login-texto");
+    const card = document.querySelector(".login-card");
+    const formCodigo = document.getElementById("form-codigo");
+    const campoCodigo = document.getElementById("codigo-2fa");
+    const erroCodigo = document.getElementById("codigo-erro");
+    const botaoCodigo = document.getElementById("codigo-btn");
+    let desafio = null;
+    let configurando = false;
+
+    async function iniciarDoisFatores(r) {
+      desafio = r.desafio;
+      configurando = r.etapa === "configurar";
+      form.hidden = true;
+      formCodigo.hidden = false;
+      if (configurando) {
+        titulo.textContent = "Ative a verificação em duas etapas";
+        texto.textContent = "Obrigatória para administradores Colmeia RPA. Leva um minuto.";
+        card.classList.add("amplo");
+        const cfg = await api("/auth/2fa/configurar", { method: "POST", body: { desafio }, redirectOn401: false });
+        document.getElementById("qr-2fa").src = cfg.qr;
+        document.getElementById("chave-2fa").textContent = cfg.segredo.match(/.{1,4}/g).join(" ");
+        document.getElementById("etapa-configurar").hidden = false;
+        document.getElementById("rotulo-codigo").textContent = "3. Digite o código de 6 dígitos que aparece no app";
+      } else {
+        titulo.textContent = "Verificação em duas etapas";
+        texto.textContent = "Digite o código de 6 dígitos do seu app autenticador.";
+        document.getElementById("dica-recuperacao").hidden = false;
+      }
+      campoCodigo.focus();
+    }
+
+    formCodigo.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      erroCodigo.textContent = "";
+      const codigo = campoCodigo.value.trim();
+      if (!codigo) {
+        erroCodigo.textContent = "Digite o código.";
+        return;
+      }
+      botaoCodigo.disabled = true;
+      try {
+        const rota = configurando ? "/auth/2fa/confirmar" : "/auth/2fa/verificar";
+        const r = await api(rota, { method: "POST", body: { desafio, codigo }, redirectOn401: false });
+        if (r.codigos_recuperacao) return mostrarCodigosRecuperacao(r.codigos_recuperacao);
+        // after a recovery code, Minha conta shows how many are left
+        if (r.usou_recuperacao) location.href = "admin.html#conta";
+        else irParaDestino();
+      } catch (err) {
+        erroCodigo.textContent = err.message;
+        campoCodigo.select();
+        botaoCodigo.disabled = false;
+      }
+    });
+
+    function mostrarCodigosRecuperacao(codigos) {
+      titulo.textContent = "Guarde seus códigos de recuperação";
+      texto.textContent =
+        "Se perder o celular, cada código substitui o app uma vez. Guarde num gerenciador de senhas: eles não aparecem de novo.";
+      formCodigo.hidden = true;
+      document.getElementById("etapa-configurar").hidden = true;
+      const lista = document.getElementById("lista-recuperacao");
+      lista.replaceChildren(...codigos.map((c) => Object.assign(document.createElement("li"), { textContent: c })));
+      const conteudo = `Colmeia RPA - códigos de recuperação\n${campoEmail.value.trim()}\n\n${codigos.join("\n")}\n`;
+      document.getElementById("copiar-codigos").onclick = (e) => copiarTexto(codigos.join("\n"), e.currentTarget);
+      document.getElementById("baixar-codigos").onclick = () => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([conteudo], { type: "text/plain" }));
+        link.download = "colmeia-rpa-codigos-recuperacao.txt";
+        link.click();
+        URL.revokeObjectURL(link.href);
+      };
+      const guardei = document.getElementById("guardei");
+      const continuar = document.getElementById("continuar-recuperacao");
+      guardei.onchange = () => (continuar.disabled = !guardei.checked);
+      continuar.onclick = irParaDestino;
+      document.getElementById("etapa-recuperacao").hidden = false;
+    }
+  </script>
+</body>
+</html>

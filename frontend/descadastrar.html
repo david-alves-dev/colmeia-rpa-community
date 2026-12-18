@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Resumo semanal · Escritório de Robôs</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2" />
+  <link rel="stylesheet" href="style.css?v=26" />
+  <link rel="stylesheet" href="admin.css?v=59" />
+</head>
+<body class="page login-page">
+  <main class="login-card">
+    <div class="login-hex-shadow" aria-hidden="true"><span></span></div>
+    <div class="login-hex-glass" aria-hidden="true"></div>
+    <svg class="login-hex-border" viewBox="0 0 86.6 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="hex-borda" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.32" />
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.06" />
+          <stop offset="1" stop-color="#e5a82e" stop-opacity="0.35" />
+        </linearGradient>
+      </defs>
+      <polygon points="43.3,0.6 86,25.3 86,74.7 43.3,99.4 0.6,74.7 0.6,25.3" fill="none" stroke="url(#hex-borda)" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div class="login-conteudo">
+    <div id="login-brand" class="brand login-brand"></div>
+    <h1 id="titulo">Resumo semanal</h1>
+    <p id="texto" class="muted">Quer parar de receber o resumo semanal de economia por e-mail?</p>
+
+    <div id="confirmar" class="login-2fa">
+      <div id="erro" class="form-error" role="alert"></div>
+      <button id="botao" type="button" class="btn-primary">Descadastrar</button>
+    </div>
+    <div id="pronto" class="login-2fa" hidden>
+      <a href="admin.html#conta" class="btn-primary login-botao-link">Ir para Minha conta</a>
+    </div>
+
+    <p class="login-legal" hidden data-aviso-cookies>
+      <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>
+      ·
+      <a href="/termos.html" target="_blank" rel="noopener">Termos de Uso</a>
+    </p>
+    </div>
+  </main>
+
+  <script src="common.js?v=11"></script>
+  <script>
+    // The weekly summary's unsubscribe link (resumo_semanal.py). The token
+    // comes after the # and only switches the summary off; opening the link
+    // changes nothing, the button does (mail scanners open links).
+    const token = new URLSearchParams(location.hash.slice(1)).get("t");
+    history.replaceState(null, "", location.pathname);
+    const botao = document.getElementById("botao");
+
+    api("/publico/marca", { redirectOn401: false })
+      .then((marca) => {
+        aplicarMarca(marca);
+        const brand = document.getElementById("login-brand");
+        if (marca.slug) preencherMarca(brand, marca, "Escritório virtual de robôs");
+        else preencherMarcaColmeia(brand, null, "login-logo");
+      })
+      .catch(() => {});
+
+    if (!token) {
+      document.getElementById("texto").textContent = "Abra o link que veio no e-mail do resumo, ou desative em Minha conta.";
+      document.getElementById("confirmar").hidden = true;
+      document.getElementById("pronto").hidden = false;
+    }
+
+    botao.addEventListener("click", async () => {
+      botao.disabled = true;
+      try {
+        await api("/publico/resumo/descadastrar", { method: "POST", body: { t: token }, redirectOn401: false });
+        document.getElementById("titulo").textContent = "Pronto";
+        document.getElementById("texto").textContent =
+          "Você não vai mais receber o resumo semanal. Para voltar a receber, ative em Minha conta.";
+        document.getElementById("confirmar").hidden = true;
+        document.getElementById("pronto").hidden = false;
+      } catch (err) {
+        document.getElementById("erro").textContent = err.message;
+        botao.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

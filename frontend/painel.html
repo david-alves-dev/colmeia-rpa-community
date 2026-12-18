@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Painel de Robôs</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2" />
+  <link rel="stylesheet" href="style.css?v=26" />
+  <!-- free layout of the cards (MIT); the page falls back to stacked cards without it -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gridstack@12.6.0/dist/gridstack.min.css" integrity="sha384-v0+pyCGvaIDMe1HS4sAK/N5W4dvvEUFvTvAW9CmGumaXgHxaYO56Ow3DULWhd/kO" crossorigin="anonymous" />
+  <link rel="stylesheet" href="painel.css?v=15" />
+</head>
+<body class="painel-page">
+  <header>
+    <div id="brand" class="brand"></div>
+    <div id="periodos-topo" class="periodos-topo"></div>
+    <div class="header-actions">
+      <nav class="vista-switch" aria-label="Visualização">
+        <a href="/" data-vista="escritorio">Escritório</a>
+        <a href="/painel.html" data-vista="painel" aria-current="page">Painel</a>
+        <a href="/painel.html?vista=mix" data-vista="mix">Mix</a>
+      </nav>
+      <button id="personalizar" class="header-pill" type="button" title="Mover e redimensionar os cards nesta tela" aria-label="Personalizar">✥<span class="personalizar-rotulo"> Personalizar</span></button>
+      <button id="tv-mode" class="header-pill" type="button" title="Modo TV: só os números, em tela cheia" aria-label="Modo TV">📺<span class="pill-texto"> TV</span></button>
+      <button id="sound-toggle" class="header-pill" type="button" aria-pressed="false">🔊</button>
+      <span id="conn-status" class="disconnected">conectando...</span>
+      <div class="user-menu">
+        <button id="user-btn" class="header-pill user-btn" aria-haspopup="true">
+          <span id="user-avatar" class="avatar"></span><span id="user-name"></span><span class="caret">▾</span>
+        </button>
+        <div id="user-dropdown" class="dropdown hidden">
+          <div class="dropdown-head"><div id="user-full"></div><div id="user-role" class="muted"></div></div>
+          <div id="cliente-section" class="dropdown-section" hidden>
+            <label for="cliente-select">Cliente</label>
+            <select id="cliente-select"></select>
+          </div>
+          <a id="office-link" href="/">Escritório</a>
+          <a id="admin-link" href="/admin.html">Administração</a>
+          <button id="logout-btn">Sair</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TV mode: a slim bar with the brand and the period, the clock and the
+       weather in the middle, and the buttons -->
+  <div id="tv-barra" aria-hidden="true">
+    <div class="tv-lado">
+      <div id="tv-marca" class="brand"></div>
+      <div id="tv-periodo"></div>
+    </div>
+    <div class="tv-centro">
+      <div id="tv-relogio"></div>
+      <div id="tv-clima" title="Previsão: MET Norway" hidden></div>
+    </div>
+    <div class="tv-lado tv-acoes">
+      <button id="tv-personalizar" class="header-pill" type="button">✥ Personalizar</button>
+      <button class="header-pill" type="button" data-som-alternar aria-pressed="false">🔊</button>
+      <button id="tv-sair" class="header-pill" type="button">Sair do modo TV (Esc)</button>
+    </div>
+  </div>
+
+  <main id="painel">
+    <p class="painel-carregando">Carregando…</p>
+  </main>
+
+  <div id="painel-dica" class="painel-dica" role="tooltip" hidden></div>
+
+  <script src="common.js?v=11"></script>
+  <script src="tela-ligada.js?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gridstack@12.6.0/dist/gridstack-all.js" integrity="sha384-1/7H0y8C8vVEG2on7YuZQxUTtB+qMc+96SMFWVVl+0T6UVSVkgHg16yRwYVTFFoP" crossorigin="anonymous"></script>
+  <script src="sons.js?v=2"></script>
+  <script src="painel.js?v=17"></script>
+</body>
+</html>

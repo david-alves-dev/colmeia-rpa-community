@@ -1,0 +1,15 @@
+# Allow-list: only what the image needs goes in. Everything else (backups,
+# .env, docs, deploy files, tests) stays out, even if it is in the folder.
+*
+!backend
+!frontend
+!sdk
+# the site is optional (the Community copy has no landing/)
+!landing
+
+**/__pycache__
+**/.pytest_cache
+backend/*.db
+backend/*.db-*
+backend/tests
+frontend/assets/backup

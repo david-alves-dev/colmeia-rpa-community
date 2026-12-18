@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Conectar TV · Colmeia RPA</title>
+  <link rel="icon" href="/assets/brand/logo-colmeia.png?v=2" />
+  <link rel="preload" href="/fonts/jersey-10.woff2?v=1" as="font" type="font/woff2" crossorigin />
+  <style>
+    /* the landing's pixel font (landing/fonts/, served on every address) */
+    @font-face {
+      font-family: "Jersey 10";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("/fonts/jersey-10.woff2?v=1") format("woff2");
+    }
+    /* Seen from across the room: sizes follow the screen (TVs report 960 to
+       1920 CSS pixels wide). Plain CSS that old TV browsers understand; the
+       background is the landing hero's (glow, honeycomb, loose hexagons). */
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #0b1422;
+      color: #f3f1ea;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      cursor: none;
+    }
+    /* honey glow behind the QR, a softer one at the opposite corner */
+    .fundo-brilho {
+      position: absolute;
+      top: -30vh;
+      right: -20vh;
+      width: 130vh;
+      height: 130vh;
+      background: radial-gradient(circle, rgba(229, 168, 46, 0.16), rgba(229, 168, 46, 0) 62%);
+      pointer-events: none;
+    }
+    .fundo-brilho-2 {
+      top: auto;
+      right: auto;
+      bottom: -55vh;
+      left: -35vh;
+      width: 110vh;
+      height: 110vh;
+      background: radial-gradient(circle, rgba(70, 150, 190, 0.10), rgba(70, 150, 190, 0) 62%);
+    }
+    /* faint honeycomb fading out at the edges */
+    .fundo-favo {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23e5a82e' stroke-opacity='0.13' stroke-width='1.2'/%3E%3C/svg%3E");
+      background-size: 56px 100px;
+      -webkit-mask-image: radial-gradient(ellipse 55% 75% at 75% 45%, #000, transparent 70%);
+      mask-image: radial-gradient(ellipse 55% 75% at 75% 45%, #000, transparent 70%);
+      pointer-events: none;
+    }
+    /* loose hexagons floating slowly */
+    .hex {
+      position: absolute;
+      pointer-events: none;
+      -webkit-animation: flutuar 9s ease-in-out infinite;
+      animation: flutuar 9s ease-in-out infinite;
+    }
+    .hex svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hex-1 { left: 40%; top: 9%; width: 7vh; height: 6.2vh; }
+    .hex-2 { left: 44%; top: 17%; width: 2.8vh; height: 2.5vh; -webkit-animation-delay: -3s; animation-delay: -3s; }
+    .hex-3 { left: 3%; top: 86%; width: 5vh; height: 4.4vh; -webkit-animation-delay: -5s; animation-delay: -5s; }
+    .hex-4 { right: 6%; top: 12%; width: 3.6vh; height: 3.2vh; -webkit-animation-delay: -7s; animation-delay: -7s; }
+    @-webkit-keyframes flutuar {
+      0%, 100% { -webkit-transform: translateY(0); }
+      50% { -webkit-transform: translateY(-1.6vh); }
+    }
+    @keyframes flutuar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1.6vh); }
+    }
+    .topo, main {
+      position: relative;
+      z-index: 1;
+    }
+    .topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4vh 5vw 0;
+    }
+    .topo img {
+      height: 5.5vh;
+    }
+    .topo span {
+      font-size: 2.2vh;
+      color: #8b97a8;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6vw;
+    }
+    .conteudo {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 165vh;
+    }
+    .texto {
+      flex: 1;
+      padding-right: 7vw;
+    }
+    .sobretitulo {
+      display: flex;
+      align-items: center;
+      margin: 0 0 2.4vh;
+      color: #f0bd52;
+      font-family: "Jersey 10", system-ui, sans-serif;
+      font-size: 4.4vh;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+    /* the bee robot from the office, idle animation (frames 0 and 1) */
+    .robo {
+      width: 32px;
+      height: 32px;
+      margin-right: 1.4vh;
+      background: url("/assets/robot.png") 0 0 / 224px 32px no-repeat;
+      image-rendering: pixelated;
+      -webkit-transform: scale(1.5);
+      transform: scale(1.5);
+      -webkit-animation: robo 1s steps(1) infinite;
+      animation: robo 1s steps(1) infinite;
+    }
+    @-webkit-keyframes robo {
+      0% { background-position: 0 0; }
+      50% { background-position: -32px 0; }
+    }
+    @keyframes robo {
+      0% { background-position: 0 0; }
+      50% { background-position: -32px 0; }
+    }
+    h1 {
+      margin: 0 0 4.4vh;
+      font-size: 7.4vh;
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    h1 em {
+      font-style: normal;
+      color: #e5a82e;
+    }
+    ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: passo;
+    }
+    li {
+      position: relative;
+      margin-bottom: 2.2vh;
+      padding: 1.6vh 2.4vh 1.6vh 8vh;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 1.6vh;
+      background: rgba(17, 29, 47, 0.72);
+      font-size: 2.9vh;
+      line-height: 1.35;
+      color: #d6dbe3;
+      counter-increment: passo;
+    }
+    /* step numbers in a hexagon, like the landing's */
+    li:before {
+      content: counter(passo);
+      position: absolute;
+      left: 1.8vh;
+      top: 50%;
+      width: 4.8vh;
+      height: 4.4vh;
+      margin-top: -2.2vh;
+      line-height: 4.4vh;
+      -webkit-clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+      clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+      background: #e5a82e;
+      color: #1a1206;
+      font-family: "Jersey 10", system-ui, sans-serif;
+      font-size: 3.6vh;
+      text-align: center;
+    }
+    .alternativa {
+      margin: 3.6vh 0 0;
+      font-size: 2.5vh;
+      line-height: 1.5;
+      color: #8b97a8;
+    }
+    .alternativa strong {
+      color: #f3f1ea;
+      white-space: nowrap;
+    }
+    .qr {
+      text-align: center;
+    }
+    /* the QR on a white card with a honey frame and glow */
+    .qr-moldura {
+      display: inline-block;
+      padding: 1.2vh;
+      border-radius: 3vh;
+      background: rgba(229, 168, 46, 0.18);
+      border: 1px solid rgba(229, 168, 46, 0.45);
+      box-shadow: 0 4vh 10vh rgba(0, 0, 0, 0.5), 0 0 8vh rgba(229, 168, 46, 0.22);
+    }
+    .qr img {
+      display: block;
+      width: 40vh;
+      height: 40vh;
+      padding: 1.8vh;
+      border-radius: 2vh;
+      background: #fff;
+    }
+    .codigo {
+      display: inline-block;
+      margin-top: 3.6vh;
+      padding: 1.4vh 3.4vh;
+      border: 1px solid #22344e;
+      border-radius: 2vh;
+      background: rgba(17, 29, 47, 0.85);
+      font-size: 7.4vh;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      line-height: 1.1;
+      color: #e5a82e;
+      font-variant-numeric: tabular-nums;
+    }
+    .esperando {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2.6vh;
+      font-size: 2.3vh;
+      color: #8b97a8;
+    }
+    /* "waiting" dot, pulsing */
+    .ponto {
+      position: relative;
+      width: 1.3vh;
+      height: 1.3vh;
+      margin-right: 1.2vh;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+    .ponto:after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #4ade80;
+      -webkit-animation: pulsar 1.8s ease-out infinite;
+      animation: pulsar 1.8s ease-out infinite;
+    }
+    @-webkit-keyframes pulsar {
+      0% { opacity: 0.7; -webkit-transform: scale(1); }
+      100% { opacity: 0; -webkit-transform: scale(3); }
+    }
+    @keyframes pulsar {
+      0% { opacity: 0.7; transform: scale(1); }
+      100% { opacity: 0; transform: scale(3); }
+    }
+    .validade {
+      margin-left: 0.6vh;
+    }
+    .aviso {
+      text-align: center;
+      font-size: 4vh;
+      line-height: 1.4;
+    }
+    .aviso small {
+      display: block;
+      margin-top: 2vh;
+      font-size: 2.6vh;
+      color: #8b97a8;
+    }
+    .aviso button {
+      margin-top: 4vh;
+      padding: 1.8vh 4vh;
+      border: 0;
+      border-radius: 1.4vh;
+      background: #e5a82e;
+      color: #1a2e49;
+      font: inherit;
+      font-size: 3vh;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .aviso button:focus {
+      outline: 0.6vh solid #fff;
+      outline-offset: 0.6vh;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hex, .robo, .ponto:after {
+        -webkit-animation: none;
+        animation: none;
+      }
+    }
+    /* a TV standing on its side, or a phone opening this by mistake */
+    @media (max-aspect-ratio: 1/1) {
+      .conteudo {
+        flex-direction: column-reverse;
+      }
+      .texto {
+        padding: 4vh 0 0;
+      }
+      .qr img {
+        width: 30vh;
+        height: 30vh;
+      }
+      body {
+        overflow: auto;
+      }
+      .topo span, .hex {
+        display: none;
+      }
+      main {
+        padding: 3vh 6vw 4vh;
+      }
+      h1 {
+        font-size: 7vw;
+      }
+      li {
+        font-size: 3.6vw;
+      }
+      .alternativa, .esperando {
+        font-size: 3vw;
+      }
+      .sobretitulo {
+        font-size: 5vw;
+      }
+      .codigo {
+        font-size: 8vw;
+        white-space: nowrap;
+      }
+      .fundo-favo {
+        -webkit-mask-image: radial-gradient(ellipse 80% 45% at 50% 30%, #000, transparent 70%);
+        mask-image: radial-gradient(ellipse 80% 45% at 50% 30%, #000, transparent 70%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fundo-brilho" aria-hidden="true"></div>
+  <div class="fundo-brilho fundo-brilho-2" aria-hidden="true"></div>
+  <div class="fundo-favo" aria-hidden="true"></div>
+  <span class="hex hex-1" aria-hidden="true"><svg viewBox="0 0 100 88"><polygon points="25,2 75,2 98,44 75,86 25,86 2,44" fill="none" stroke="#e5a82e" stroke-opacity="0.45" stroke-width="4"/></svg></span>
+  <span class="hex hex-2" aria-hidden="true"><svg viewBox="0 0 100 88"><polygon points="25,2 75,2 98,44 75,86 25,86 2,44" fill="#e5a82e" fill-opacity="0.75"/></svg></span>
+  <span class="hex hex-3" aria-hidden="true"><svg viewBox="0 0 100 88"><polygon points="25,2 75,2 98,44 75,86 25,86 2,44" fill="#e5a82e" fill-opacity="0.16"/></svg></span>
+  <span class="hex hex-4" aria-hidden="true"><svg viewBox="0 0 100 88"><polygon points="25,2 75,2 98,44 75,86 25,86 2,44" fill="none" stroke="#e5a82e" stroke-opacity="0.3" stroke-width="5"/></svg></span>
+  <div class="topo">
+    <img src="/assets/brand/logo-colmeia.png?v=2" alt="Colmeia RPA" />
+    <span>Escritório virtual de robôs</span>
+  </div>
+  <main>
+    <div class="conteudo" id="pareamento" hidden>
+      <div class="texto">
+        <p class="sobretitulo"><span class="robo" aria-hidden="true"></span>Escritório de robôs na TV</p>
+        <h1>Conecte esta TV <em>em segundos</em></h1>
+        <ol>
+          <li>Aponte a câmera do celular para o QR code.</li>
+          <li>Entre com sua conta de administrador.</li>
+          <li>Escolha o que esta TV vai mostrar e confirme.</li>
+        </ol>
+        <p class="alternativa">Sem câmera? No celular ou no computador, acesse <strong id="endereco-ativar">/ativar</strong> e digite o código ao lado.</p>
+      </div>
+      <div class="qr">
+        <div class="qr-moldura"><img id="qr" alt="QR code para conectar esta TV" /></div>
+        <div><div class="codigo" id="codigo">····-····</div></div>
+        <div class="esperando"><span class="ponto" aria-hidden="true"></span>Aguardando confirmação ·<span class="validade" id="validade"></span></div>
+      </div>
+    </div>
+    <div class="aviso" id="aviso">
+      <span id="aviso-texto">Preparando...</span>
+      <small id="aviso-detalhe"></small>
+      <button type="button" id="aviso-botao" hidden>Gerar novo código</button>
+    </div>
+  </main>
+
+  <script>
+    // TV pairing (backend/api_telas.py). Written for old Smart TV browsers:
+    // no arrow functions, async/await or optional chaining.
+    (function () {
+      // where each view opens (same as common.js DESTINOS_TELA)
+      var DESTINOS = {
+        escritorio: "/?tv=1",
+        carrossel: "/?tv=carrossel",
+        painel: "/painel.html?tv=1",
+        mix: "/painel.html?vista=mix&tv=1"
+      };
+      var CHAVE_ENDERECO = "colmeia:tv-endereco";
+      var MAX_CODIGOS = 6; // about an hour waiting, then a button asks for more
+      var codigosGerados = 0;
+      var timerSituacao = null;
+      var timerRelogio = null;
+      var expiraEm = 0;
+
+      function ler(chave) {
+        try { return localStorage.getItem(chave); } catch (e) { return null; }
+      }
+      function guardar(chave, valor) {
+        try { localStorage.setItem(chave, valor); } catch (e) {}
+      }
+      function el(id) { return document.getElementById(id); }
+
+      function post(caminho, corpo) {
+        return fetch("/api" + caminho, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(corpo || {})
+        }).then(function (r) {
+          return r.json().then(function (d) { return d; }, function () { return {}; }).then(function (d) {
+            d = d || {};
+            d._status = r.status;
+            return d;
+          });
+        });
+      }
+
+      function aviso(texto, detalhe, comBotao) {
+        el("pareamento").hidden = true;
+        el("aviso").hidden = false;
+        el("aviso-texto").textContent = texto;
+        el("aviso-detalhe").textContent = detalhe || "";
+        el("aviso-botao").hidden = !comBotao;
+        if (comBotao) el("aviso-botao").focus();
+      }
+
+      function abrir(visualizacao) {
+        guardar("colmeia:tv", "1");
+        location.replace(DESTINOS[visualizacao] || DESTINOS.escritorio);
+      }
+
+      function relogio() {
+        var resta = Math.max(0, Math.round((expiraEm - Date.now()) / 1000));
+        var min = Math.floor(resta / 60);
+        var seg = resta % 60;
+        el("validade").textContent = "vale por " + min + ":" + (seg < 10 ? "0" : "") + seg;
+      }
+
+      function novoCodigo() {
+        clearTimeout(timerSituacao);
+        codigosGerados++;
+        post("/publico/telas/pareamento").then(function (d) {
+          if (d._status !== 201) {
+            aviso("Não foi possível gerar o código.", d.detail || "Tentando de novo em 1 minuto.");
+            timerSituacao = setTimeout(novoCodigo, 60000);
+            return;
+          }
+          el("qr").src = d.qr;
+          el("codigo").textContent = d.codigo;
+          el("endereco-ativar").textContent = d.endereco_ativar;
+          expiraEm = Date.now() + d.segundos * 1000;
+          relogio();
+          clearInterval(timerRelogio);
+          timerRelogio = setInterval(relogio, 1000);
+          el("aviso").hidden = true;
+          el("pareamento").hidden = false;
+          esperar(d.segredo);
+        }, function () {
+          aviso("Sem conexão com a internet.", "Tentando de novo...");
+          timerSituacao = setTimeout(novoCodigo, 15000);
+        });
+      }
+
+      // asks every 3 s whether an admin confirmed this TV
+      function esperar(segredo) {
+        timerSituacao = setTimeout(function () {
+          if (Date.now() > expiraEm) return expirou();
+          post("/publico/telas/pareamento/situacao", { segredo: segredo }).then(function (d) {
+            if (d.situacao === "aprovado") {
+              clearInterval(timerRelogio);
+              guardar(CHAVE_ENDERECO, d.endereco);
+              aviso("TV conectada!", "Abrindo o escritório...");
+              location.replace(d.endereco + "/tv/#entrar=" + encodeURIComponent(segredo));
+            } else if (d.situacao === "expirado") {
+              expirou();
+            } else {
+              esperar(segredo);
+            }
+          }, function () { esperar(segredo); });
+        }, 3000);
+      }
+
+      function expirou() {
+        clearInterval(timerRelogio);
+        if (codigosGerados < MAX_CODIGOS) return novoCodigo();
+        aviso("O código expirou.", "Aperte OK no controle remoto para gerar outro.", true);
+      }
+
+      el("aviso-botao").onclick = function () {
+        codigosGerados = 0;
+        novoCodigo();
+      };
+
+      // 1. back from the pairing: trade the secret for this address's cookie
+      var entrada = /^#entrar=(.+)$/.exec(location.hash);
+      if (entrada) {
+        // keep the secret out of the address bar and the history
+        if (history.replaceState) history.replaceState(null, "", location.pathname);
+        aviso("Conectando...");
+        post("/publico/telas/entrar", { segredo: decodeURIComponent(entrada[1]) }).then(function (d) {
+          if (d._status === 200) abrir(d.visualizacao);
+          else novoCodigo();
+        }, novoCodigo);
+        return;
+      }
+
+      // 2. already connected here? 3. connected before, at the client's address?
+      fetch("/api/auth/me", { credentials: "same-origin" }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (me) {
+        if (me && me.tela) return abrir(me.tela.visualizacao);
+        var endereco = ler(CHAVE_ENDERECO);
+        if (endereco && endereco !== location.origin && !/[?&]novo=1/.test(location.search)) {
+          location.replace(endereco + "/tv/");
+          return;
+        }
+        novoCodigo();
+      }, novoCodigo);
+    })();
+  </script>
+  <script src="/tela-ligada.js?v=1" defer></script>
+</body>
+</html>

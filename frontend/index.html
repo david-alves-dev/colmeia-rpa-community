@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Escritório Virtual de Robôs</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" />
+  <link rel="stylesheet" href="style.css?v=26" />
+  <script>
+    // the dashboard (or the Mix) was this person's last choice: open it
+    // instead. Links to a robot (?robo=), the office embedded in the Mix
+    // (?embutido=), "open the full office" (?vista=escritorio) and paired TVs
+    // (?tv=) stay here.
+    try {
+      var vista = localStorage.getItem("colmeia:visualizacao");
+      if (!/[?&](robo|embutido|vista|tv)=/.test(location.search)) {
+        if (vista === "painel") location.replace("/painel.html");
+        else if (vista === "mix") location.replace("/painel.html?vista=mix");
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <header>
+    <div id="brand" class="brand"></div>
+    <div id="summary" aria-live="polite">
+      <span class="summary-chip" title="Robôs trabalhando agora"><i class="status-dot" style="background:#e5a82e"></i><b id="sum-working">0</b><span class="chip-texto"> trabalhando</span></span>
+      <span class="summary-chip" title="Robôs ociosos"><i class="status-dot" style="background:#a3abb6"></i><b id="sum-idle">0</b><span class="chip-texto"> ociosos</span></span>
+      <span class="summary-sep"></span>
+      <span class="summary-chip" title="Execuções com sucesso na última hora"><i class="status-dot" style="background:#2ecc71"></i><b id="sum-success">0</b><span class="chip-texto"> sucessos</span></span>
+      <span class="summary-chip" title="Erros na última hora"><i class="status-dot" style="background:#e74c3c"></i><b id="sum-error">0</b><span class="chip-texto"> erros</span></span>
+      <span class="summary-note">na última hora</span>
+      <span class="summary-sep" id="sum-economia-sep" hidden></span>
+      <span class="summary-chip summary-economia" id="sum-economia-chip" title="Horas de trabalho manual economizadas pelos robôs neste mês" hidden>⏱ <b id="sum-economia">0 h</b><span class="summary-economia-texto"> economizadas no mês</span></span>
+    </div>
+    <div class="header-actions">
+      <nav class="vista-switch" aria-label="Visualização">
+        <a href="/" data-vista="escritorio" aria-current="page">Escritório</a>
+        <a href="/painel.html" data-vista="painel">Painel</a>
+        <a href="/painel.html?vista=mix" data-vista="mix">Mix</a>
+      </nav>
+      <button id="tv-mode" class="header-pill" title="Modo TV: só o escritório, em tela cheia" aria-label="Modo TV">📺<span class="pill-texto"> TV</span></button>
+      <button id="light-mode" class="header-pill" title="Iluminação: automática pelo horário ou fixa">🕒 Auto</button>
+      <button id="rotulos-modo" class="header-pill" type="button" aria-pressed="false">🏷️ Nomes</button>
+      <button id="sound-toggle" class="header-pill" type="button" aria-pressed="false">🔊</button>
+      <div id="zoom-controls" title="Zoom (também funciona com a roda do mouse)">
+        <button id="zoom-out" aria-label="Diminuir zoom">−</button>
+        <span id="zoom-label">200%</span>
+        <button id="zoom-in" aria-label="Aumentar zoom">+</button>
+      </div>
+      <span id="conn-status" class="disconnected">conectando...</span>
+      <div class="user-menu">
+        <button id="user-btn" class="header-pill user-btn" aria-haspopup="true">
+          <span id="user-avatar" class="avatar"></span><span id="user-name"></span><span class="caret">▾</span>
+        </button>
+        <div id="user-dropdown" class="dropdown hidden">
+          <div class="dropdown-head"><div id="user-full"></div><div id="user-role" class="muted"></div></div>
+          <div id="cliente-section" class="dropdown-section" hidden>
+            <label for="cliente-select">Cliente</label>
+            <select id="cliente-select"></select>
+          </div>
+          <a id="office-link" href="/">Escritório</a>
+          <a id="admin-link" href="/admin.html">Administração</a>
+          <button id="logout-btn">Sair</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div id="main-row">
+    <div id="cadastro-panel" class="hidden">
+      <button id="cadastro-panel-close" aria-label="Fechar">×</button>
+      <h2>Cadastrar</h2>
+      <p class="field-hint decor-dica">Dica: clique com o botão direito numa sala para mudar a decoração ou mover e redimensionar a sala.</p>
+
+      <div class="cadastro-section">
+        <label for="novo-setor-nome">Novo setor</label>
+        <input id="novo-setor-nome" type="text" placeholder="ex: Jurídico" />
+        <button id="btn-add-setor">Adicionar setor</button>
+      </div>
+
+      <div class="cadastro-section">
+        <label for="novo-robo-nome">Novo robô</label>
+        <input id="novo-robo-nome" type="text" placeholder="ex: Robô Contratos" />
+        <select id="novo-robo-setor"></select>
+        <input id="novo-robo-id" type="text" placeholder="gerado a partir do nome" spellcheck="false" />
+        <small class="field-hint">ID usado pelo robô na API (opcional). Não pode ser alterado depois.</small>
+        <button id="btn-add-robo">Adicionar robô</button>
+      </div>
+
+      <div id="cadastro-feedback"></div>
+
+      <div class="cadastro-section">
+        <label>Setores cadastrados</label>
+        <div id="lista-setores" class="cadastro-list"></div>
+      </div>
+
+      <div class="cadastro-section">
+        <label>Robôs cadastrados</label>
+        <div id="lista-robos" class="cadastro-list"></div>
+      </div>
+    </div>
+
+    <div id="game">
+      <div id="minimap-frame" class="hidden"></div>
+      <div id="empty-state" class="empty-state hidden">
+        <h2>Nenhum cliente cadastrado</h2>
+        <p>Crie o primeiro cliente em <a href="/admin.html">Administração</a>.</p>
+      </div>
+    </div>
+
+    <aside id="robot-panel" class="hidden">
+      <button id="robot-panel-close" aria-label="Fechar">×</button>
+      <h2 id="robot-panel-name">—</h2>
+      <div class="robot-panel-row">
+        <span class="label">ID (API)</span>
+        <span class="id-cell"><code id="robot-panel-id">—</code><button id="robot-panel-copy" class="mini-btn">Copiar</button></span>
+      </div>
+      <div class="robot-panel-row"><span class="label">Setor</span><span id="robot-panel-setor">—</span></div>
+      <div class="robot-panel-row">
+        <span class="label">Status</span>
+        <span id="robot-panel-status"><i id="robot-panel-dot" class="status-dot"></i><span id="robot-panel-status-text">—</span></span>
+      </div>
+      <div class="robot-panel-row"><span class="label">Último evento</span><span id="robot-panel-time">—</span></div>
+      <div class="robot-panel-row"><span class="label">Sucesso (1h)</span><span id="robot-panel-rate">—</span></div>
+      <div class="robot-panel-row" id="robot-panel-economia-row" hidden><span class="label">Economia no mês</span><span id="robot-panel-economia">—</span></div>
+      <button id="robot-panel-focus" class="panel-button">Centralizar no mapa</button>
+      <div class="robot-panel-history-title">Últimos eventos</div>
+      <ul id="robot-panel-history"></ul>
+      <button id="robot-panel-historico" class="panel-button">Ver histórico completo</button>
+    </aside>
+  </div>
+
+  <dialog id="historico" aria-labelledby="historico-titulo">
+    <div class="historico-topo">
+      <h2 id="historico-titulo">Histórico</h2>
+      <button id="historico-fechar" class="historico-x" aria-label="Fechar">×</button>
+    </div>
+    <div class="historico-filtros">
+      <div class="historico-grupo" role="group" aria-label="Status">
+        <button data-hist-status="fins">Terminadas</button>
+        <button data-hist-status="error">Erros</button>
+        <button data-hist-status="success">Sucessos</button>
+        <button data-hist-status="abandoned">Não concluídas</button>
+        <button data-hist-status="todos">Tudo</button>
+      </div>
+      <div class="historico-grupo" role="group" aria-label="Período">
+        <button data-hist-periodo="hoje">Hoje</button>
+        <button data-hist-periodo="7">7 dias</button>
+        <button data-hist-periodo="30">30 dias</button>
+        <button data-hist-periodo="datas">Escolher datas</button>
+      </div>
+      <div class="historico-datas" id="historico-datas" hidden>
+        <label>De <input type="date" id="historico-desde" /></label>
+        <label>até <input type="date" id="historico-ate" /></label>
+      </div>
+    </div>
+    <ol id="historico-lista" aria-live="polite"></ol>
+    <div class="historico-rodape">
+      <button id="historico-mais" class="panel-button" hidden>Carregar mais</button>
+      <p id="historico-nota"></p>
+    </div>
+  </dialog>
+
+  <div id="tv-hud" aria-live="polite">
+    <span id="tv-brand"></span>
+    <span id="tv-sector" hidden></span>
+    <span class="summary-chip"><i class="status-dot" style="background:#e5a82e"></i><b id="tv-working">0</b> trabalhando</span>
+    <span class="summary-chip"><i class="status-dot" style="background:#e74c3c"></i><b id="tv-error">0</b> erros na última hora</span>
+    <span class="summary-chip summary-economia" id="tv-economia-chip" hidden>⏱ <b id="tv-economia">0 h</b> economizadas no mês</span>
+    <span id="tv-conn" hidden>reconectando...</span>
+  </div>
+  <div id="tv-controls">
+    <div class="tv-switch" role="group" aria-label="Visualização">
+      <button data-tv-view="all">Todos os setores</button>
+      <button data-tv-view="carousel">Setor por setor</button>
+    </div>
+    <div class="tv-carousel-controls">
+      <button id="tv-prev" class="header-pill" aria-label="Setor anterior" title="Anterior (←)">◀</button>
+      <button id="tv-pause" class="header-pill" aria-label="Pausar carrossel" title="Pausar (espaço)">⏸</button>
+      <button id="tv-next" class="header-pill" aria-label="Próximo setor" title="Próximo (→)">▶</button>
+    </div>
+    <button id="tv-exit" class="header-pill">Sair do modo TV (Esc)</button>
+  </div>
+
+  <button id="cadastro-toggle-tab" class="panel-toggle-tab" aria-label="Abrir cadastro">›</button>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.min.js"></script>
+  <script src="common.js?v=11"></script>
+  <script src="tela-ligada.js?v=1"></script>
+  <script src="sons.js?v=2"></script>
+  <script src="cidade.js?v=6"></script>
+  <script src="game.js?v=88"></script>
+</body>
+</html>

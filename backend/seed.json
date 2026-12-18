@@ -1,0 +1,7 @@
+[
+  { "id": "rpa_rh_01", "nome": "Robô Admissão", "setor": "RH" },
+  { "id": "rpa_rh_02", "nome": "Robô Ponto", "setor": "RH" },
+  { "id": "rpa_fin_01", "nome": "Robô Conciliação", "setor": "Financeiro" },
+  { "id": "rpa_fin_02", "nome": "Robô Boletos", "setor": "Financeiro" },
+  { "id": "rpa_com_01", "nome": "Robô Propostas", "setor": "Comercial" }
+]

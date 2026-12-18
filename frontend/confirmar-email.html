@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Confirmar e-mail · Escritório de Robôs</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2" />
+  <link rel="stylesheet" href="style.css?v=26" />
+  <link rel="stylesheet" href="admin.css?v=59" />
+</head>
+<body class="page login-page">
+  <main class="login-card">
+    <div class="login-hex-shadow" aria-hidden="true"><span></span></div>
+    <div class="login-hex-glass" aria-hidden="true"></div>
+    <svg class="login-hex-border" viewBox="0 0 86.6 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="hex-borda" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.32" />
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.06" />
+          <stop offset="1" stop-color="#e5a82e" stop-opacity="0.35" />
+        </linearGradient>
+      </defs>
+      <polygon points="43.3,0.6 86,25.3 86,74.7 43.3,99.4 0.6,74.7 0.6,25.3" fill="none" stroke="url(#hex-borda)" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div class="login-conteudo">
+    <div id="login-brand" class="brand login-brand"></div>
+    <h1 id="titulo">Confirmar e-mail</h1>
+    <p id="texto" class="muted">Conferindo o link...</p>
+
+    <div id="confirmar" class="login-2fa" hidden>
+      <div id="erro" class="form-error" role="alert"></div>
+      <button id="botao" type="button" class="btn-primary">Confirmar e-mail</button>
+    </div>
+
+    <div id="link-ruim" class="login-2fa" hidden>
+      <a href="admin.html#conta" class="btn-primary login-botao-link">Pedir um novo link</a>
+    </div>
+    <div id="pronto" class="login-2fa" hidden>
+      <a href="admin.html" class="btn-primary login-botao-link">Ir para a Colmeia</a>
+    </div>
+
+    <p class="login-legal" hidden data-aviso-cookies>
+      <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>
+      ·
+      <a href="/termos.html" target="_blank" rel="noopener">Termos de Uso</a>
+    </p>
+    </div>
+  </main>
+
+  <script src="common.js?v=11"></script>
+  <script>
+    const titulo = document.getElementById("titulo");
+    const texto = document.getElementById("texto");
+    const erro = document.getElementById("erro");
+    const botao = document.getElementById("botao");
+    const CHAVE = "colmeia:confirmar-email";
+
+    // The token comes after the # (never sent to the server in the address).
+    // It leaves the address bar right away and stays in this tab only, so a
+    // reload still works. Opening the link changes nothing: the button does.
+    function lerToken() {
+      const doLink = new URLSearchParams(location.hash.slice(1)).get("t");
+      if (doLink) {
+        history.replaceState(null, "", location.pathname);
+        try { sessionStorage.setItem(CHAVE, doLink); } catch {}
+        return doLink;
+      }
+      try { return sessionStorage.getItem(CHAVE); } catch { return null; }
+    }
+
+    function esquecerToken() {
+      try { sessionStorage.removeItem(CHAVE); } catch {}
+    }
+
+    function linkRuim(mensagem) {
+      esquecerToken();
+      titulo.textContent = "Link inválido";
+      texto.textContent = mensagem;
+      document.getElementById("confirmar").hidden = true;
+      document.getElementById("link-ruim").hidden = false;
+    }
+
+    const token = lerToken();
+
+    api("/publico/marca", { redirectOn401: false })
+      .then((marca) => {
+        aplicarMarca(marca);
+        const brand = document.getElementById("login-brand");
+        if (marca.slug) preencherMarca(brand, marca, "Escritório virtual de robôs");
+        else preencherMarcaColmeia(brand, null, "login-logo");
+        document.title = `Confirmar e-mail · ${marca.nome}`;
+      })
+      .catch(() => {});
+
+    async function iniciar() {
+      if (!token) return linkRuim("Abra o link que enviamos por e-mail, ou peça um novo em Minha conta.");
+      try {
+        const r = await api("/publico/confirmar-email/verificar", { method: "POST", body: { token }, redirectOn401: false });
+        texto.textContent = `Confirme que ${r.email} é o seu e-mail.`;
+        document.getElementById("confirmar").hidden = false;
+        botao.focus();
+      } catch (err) {
+        linkRuim(err.message);
+      }
+    }
+
+    botao.addEventListener("click", async () => {
+      erro.textContent = "";
+      botao.disabled = true;
+      botao.textContent = "Confirmando...";
+      try {
+        const r = await api("/publico/confirmar-email", { method: "POST", body: { token }, redirectOn401: false });
+        esquecerToken();
+        titulo.textContent = "E-mail confirmado";
+        texto.textContent = `Pronto! ${r.email} está confirmado.`;
+        document.getElementById("confirmar").hidden = true;
+        document.getElementById("pronto").hidden = false;
+      } catch (err) {
+        if (err.status === 400 && err.message.startsWith("Este link")) return linkRuim(err.message);
+        erro.textContent = err.message;
+        botao.disabled = false;
+        botao.textContent = "Confirmar e-mail";
+      }
+    });
+
+    iniciar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Conectar TV · Escritório de Robôs</title>
+  <link rel="icon" type="image/png" href="/assets/icons/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=2" />
+  <link rel="stylesheet" href="/style.css?v=26" />
+  <link rel="stylesheet" href="/admin.css?v=55" />
+</head>
+<body class="page ativar-page">
+  <main class="ativar">
+    <div id="ativar-marca" class="brand"></div>
+    <div id="ativar-conteudo" aria-live="polite"><p class="muted">Carregando...</p></div>
+  </main>
+
+  <script src="/common.js?v=11"></script>
+  <script>
+    // Connecting a TV (backend/api_telas.py): the TV shows a code and a QR
+    // pointing here; a client admin confirms and picks what it shows.
+    const conteudo = document.getElementById("ativar-conteudo");
+
+    function el(tag, props = {}, ...filhos) {
+      const e = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (k === "text") e.textContent = v;
+        else if (k.startsWith("on")) e[k] = v;
+        else e.setAttribute(k, v);
+      }
+      e.append(...filhos.filter(Boolean));
+      return e;
+    }
+
+    // "k7m4qx2p" -> "K7M4-QX2P"
+    function formatarCodigo(valor) {
+      const limpo = valor.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+      return limpo.length > 4 ? `${limpo.slice(0, 4)}-${limpo.slice(4)}` : limpo;
+    }
+
+    function mostrar(...filhos) {
+      conteudo.replaceChildren(...filhos);
+    }
+
+    function formulario(me) {
+      const cliente = me.cliente.nome;
+      const codigo = el("input", { id: "ativar-codigo", type: "text", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", placeholder: "XXXX-XXXX", maxlength: "9", required: "" });
+      codigo.value = formatarCodigo(new URLSearchParams(location.search).get("codigo") || "");
+      codigo.oninput = () => (codigo.value = formatarCodigo(codigo.value));
+      const nome = el("input", { type: "text", maxlength: "60", required: "", placeholder: "ex.: TV da recepção" });
+      nome.value = "TV";
+      const vista = seletorVistaTela("painel");
+      const erro = el("div", { class: "form-error", role: "alert" });
+      const botao = el("button", { class: "btn-primary", type: "submit", text: "Conectar TV" });
+
+      const trocaCliente = me.pode_trocar_cliente && me.clientes.length > 1
+        ? (() => {
+            const select = el("select", { "aria-label": "Cliente" });
+            for (const c of me.clientes) {
+              const opt = el("option", { value: String(c.id), text: c.nome });
+              opt.selected = c.id === me.cliente.id;
+              select.append(opt);
+            }
+            select.onchange = async () => {
+              await api("/auth/cliente-ativo", { method: "POST", body: { cliente_id: Number(select.value) } });
+              location.reload();
+            };
+            return el("label", { class: "campo" }, el("span", { text: "Cliente" }), select);
+          })()
+        : null;
+
+      const form = el(
+        "form",
+        { novalidate: "" },
+        trocaCliente,
+        el("label", { class: "campo" }, el("span", { text: "Código que aparece na TV" }), codigo),
+        el("label", { class: "campo" }, el("span", { text: "Nome da TV" }), nome, el("small", { text: "Para reconhecer esta TV em Administração > TVs." })),
+        el("div", { class: "campo" }, el("span", { text: "O que a TV vai mostrar" }), vista.el),
+        el("p", { class: "ativar-aviso", text: `Só confirme se a TV com este código estiver na sua frente. Ela vai mostrar o escritório de ${cliente} até ser desconectada em Administração > TVs. A TV só exibe: não altera nada.` }),
+        erro,
+        botao,
+      );
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        erro.textContent = "";
+        if (codigo.value.replace("-", "").length !== 8) {
+          erro.textContent = "Digite os 8 caracteres do código que aparece na TV.";
+          return codigo.focus();
+        }
+        if (!nome.value.trim()) {
+          erro.textContent = "Dê um nome para a TV.";
+          return nome.focus();
+        }
+        botao.disabled = true;
+        try {
+          const tela = await api("/telas", { method: "POST", body: { codigo: codigo.value, nome: nome.value.trim(), visualizacao: vista.valor() } });
+          pronto(tela);
+        } catch (err) {
+          erro.textContent = err.message;
+          botao.disabled = false;
+        }
+      };
+      mostrar(
+        el("h1", { text: "Conectar uma TV" }),
+        el("p", { class: "muted", text: `A TV vai mostrar os robôs de ${cliente}.` }),
+        form,
+      );
+      if (!codigo.value) codigo.focus();
+    }
+
+    function pronto(tela) {
+      const visao = VISOES_TELA.find((v) => v.valor === tela.visualizacao);
+      mostrar(
+        el(
+          "div",
+          { class: "ativar-pronto" },
+          el("div", { class: "icone", text: "✓", "aria-hidden": "true" }),
+          el("h1", { text: "TV conectada" }),
+          el("p", { class: "muted", text: `"${tela.nome}" vai abrir ${visao ? visao.nome : "o escritório"} em alguns segundos. Para trocar o que ela mostra ou desconectá-la, use Administração > TVs.` }),
+          el(
+            "div",
+            { class: "ativar-links" },
+            el("a", { class: "btn-sec", href: "/admin.html#telas", text: "Gerenciar TVs" }),
+            el("a", { class: "btn-sec", href: "/ativar/", text: "Conectar outra TV" }),
+          ),
+        ),
+      );
+    }
+
+    (async () => {
+      let me;
+      try {
+        me = await api("/auth/me");
+      } catch (err) {
+        if (err.status !== 401) mostrar(el("p", { class: "form-error", text: err.message }));
+        return;
+      }
+      aplicarMarca(me.cliente);
+      preencherMarca(document.getElementById("ativar-marca"), me.cliente || { nome: "Colmeia RPA" }, "Conectar TV");
+      if (me.tela) {
+        mostrar(el("p", { class: "muted", text: "Esta tela já é uma TV conectada. Use o celular ou o computador para conectar outra TV." }));
+      } else if (!me.cliente) {
+        mostrar(el("p", { class: "muted", text: "Nenhum cliente cadastrado ainda." }));
+      } else if (!me.pode_editar) {
+        mostrar(
+          el("h1", { text: "Conectar uma TV" }),
+          el("p", { class: "muted", text: `Só administradores podem conectar TVs. Peça a um administrador de ${me.cliente.nome}.` }),
+        );
+      } else {
+        formulario(me);
+      }
+    })();
+  </script>
+</body>
+</html>
