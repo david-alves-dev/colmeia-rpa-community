@@ -9,7 +9,7 @@ before and the robot that saved the most.
 - Sent from Monday 8:00 to Wednesday, a few clients per round
   (`main.resumos_periodicos`, every 10 min) and at most MAX_CLIENTES_DIA a
   day, to stay inside Resend's daily limit; what is left goes the next day.
-- Free plan ("Grátis"): only its first admin, with an upgrade line. Paid
+- Free plan ("Grátis"): only its first admin, with a robot usage line. Paid
   plans: every admin who didn't unsubscribe.
 - Unsubscribe: Minha conta, or the e-mail's link (`descadastrar.html#t=`,
   the per-person `Usuario.token_descadastro`; it only switches the summary
@@ -118,11 +118,10 @@ def montar(db: Session, cliente: Cliente, usuario: Usuario, semana: tuple[date, 
     if total["erros"]:
         paragrafos.append(f"Execuções com erro na semana: {total['erros']}.")
     if gratis:
-        nome, limite = PLANO_GRATIS
+        _, limite = PLANO_GRATIS
         usados = contar_robos(db, cliente.id)
         paragrafos.append(
-            f"Você está usando {usados} de {limite} robôs do plano {nome}. Quer acompanhar mais automações? "
-            f"Conheça os planos em {config.BASE_DOMAIN}/#planos."
+            f"Sua conta gratuita usa {usados} de {limite} robôs (limite de uso justo)."
         )
 
     url_descadastro = f"{base}/descadastrar.html#t={_token(db, usuario)}"

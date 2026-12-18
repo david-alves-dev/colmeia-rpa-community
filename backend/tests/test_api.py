@@ -1979,7 +1979,7 @@ def test_limite_de_robos_do_plano(ambiente):
                 assert uso["limite_robos"] == existentes + 1 and uso["pode_cadastrar"] is True
                 assert beta.post("/api/robos", json={"nome": "Cabe", "setor": "Financeiro"}).status_code == 201
                 r = beta.post("/api/robos", json={"nome": "Não cabe", "setor": "Financeiro"})
-                assert r.status_code == 403 and "plano Mini Teste" in r.json()["detail"]
+                assert r.status_code == 403 and "limite de uso justo" in r.json()["detail"]
                 assert beta.get("/api/plano").json()["pode_cadastrar"] is False
                 # a plan below the robots it already has: nothing is removed and events still arrive
                 dw.put(f"/api/admin/clientes/{dados['beta']['id']}", json={"robos_adicionais": 0})
@@ -2811,7 +2811,7 @@ def test_resumo_semanal(ambiente, cadastro_aberto):
     e = por_pessoa["admin@resumo-gratis.com"]
     assert "segunda@resumo-gratis.com" not in por_pessoa
     assert e.assunto == "Resumo da semana (09/11 a 15/11) · Abelhas Unidas"
-    assert "R$\u00a0120" in e.html and "horas economizadas" in e.html and "plano Grátis" in e.texto
+    assert "R$\u00a0120" in e.html and "horas economizadas" in e.html and "conta gratuita usa" in e.texto and "#planos" not in e.texto
     assert "+100% em relação à semana anterior" in e.texto
     assert "O robô que mais economizou foi Conciliador: 2 horas." in e.texto
     assert e.cabecalhos["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"

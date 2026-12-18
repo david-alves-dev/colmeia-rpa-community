@@ -959,7 +959,7 @@ async function renderPrimeiroRobo() {
       h("ol", { class: "doc-texto" }, ...ia.passos()),
       ia.aviso ? h("p", { class: "conector-aviso-beta", text: ia.aviso }) : "",
       reais.length
-        ? h("p", { class: "muted", text: "A IA cadastra o robô pela conversa. Se você criou um robô antes, pode excluí-lo em Robôs para liberar a vaga do plano." })
+        ? h("p", { class: "muted", text: "A IA cadastra o robô pela conversa. Se você criou um robô antes, pode excluí-lo em Robôs para liberar a vaga." })
         : "",
       rodape(continuar("Já conectei")),
     ];
@@ -2186,7 +2186,7 @@ async function renderRobos() {
   let [robos, setores, uso] = await Promise.all([api("/robos"), api("/setores"), api("/plano")]);
   const wrap = h("div");
   const semVaga = !uso.pode_cadastrar;
-  const motivoSemVaga = `O plano ${uso.plano} permite até ${textoRobos(uso.limite_robos ?? 0)}. Fale com a Colmeia RPA para ampliar o plano ou contratar robôs adicionais.`;
+  const motivoSemVaga = `Sua conta permite até ${textoRobos(uso.limite_robos ?? 0)} (limite de uso justo). Exclua um robô que não usa mais ou fale com a Colmeia RPA para ampliar o limite.`;
 
   const novoRobo = async () => {
     if (semVaga) return toast(motivoSemVaga, true);
@@ -2210,7 +2210,7 @@ async function renderRobos() {
       h(
         "div",
         { class: semVaga ? "plano-uso plano-uso-cheio" : "plano-uso" },
-        h("span", { text: descreverUsoPlano(uso) }),
+        h("span", { text: `Uso justo · ${milhar(uso.robos)} de ${textoRobos(uso.limite_robos)}` }),
         h("span", { class: "plano-uso-barra", "aria-hidden": "true" }, h("b", { style: `width:${Math.min(100, (uso.robos / uso.limite_robos) * 100)}%` })),
         semVaga && h("small", { text: motivoSemVaga }),
       ),
@@ -3241,7 +3241,7 @@ function cardAvisoCadastro() {
     "div",
     { class: "card" },
     h("h2", { text: "Aviso de novos cadastros" }),
-    h("label", { class: "check-linha" }, caixa, h("span", { text: "Receber um e-mail quando uma empresa se cadastrar no plano Grátis e confirmar o e-mail." })),
+    h("label", { class: "check-linha" }, caixa, h("span", { text: "Receber um e-mail quando uma empresa criar uma conta pelo site e confirmar o e-mail." })),
     !me.usuario.email_verificado && h("p", { class: "muted", text: "Confirme seu e-mail acima para começar a receber." }),
   );
 }

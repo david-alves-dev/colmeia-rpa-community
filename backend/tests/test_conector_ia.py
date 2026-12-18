@@ -1280,7 +1280,7 @@ def test_cadastro_respeita_o_limite_do_plano(mundo):
         try:
             # gama already has a robot: refused at the first call, before any question or summary
             res = ferramenta(t["access_token"], "cadastrar_robo", nome="Sem Vaga", setor="Fiscal", descricao="x", tipo="autonoma")
-            assert res["isError"] and "plano Um Robô" in res["content"][0]["text"]
+            assert res["isError"] and "até 1 robô (limite de uso justo)" in res["content"][0]["text"]
             assert all("sem_vaga" not in r for r in robos_de("gama"))
         finally:
             app.put(f"/api/admin/clientes/{dados['gama']['id']}", json={"plano_id": None})

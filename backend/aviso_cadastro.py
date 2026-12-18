@@ -50,25 +50,25 @@ def _quando(momento) -> str:
 POR_NIVEL = {
     1: (
         "🔥 Quer conversar · {empresa}",
-        "Uma empresa criou uma conta no plano Grátis, confirmou o e-mail e quer conversar sobre automações sob medida.",
+        "Uma empresa criou uma conta gratuita, confirmou o e-mail e quer conversar sobre automações sob medida.",
         "Combine o contato hoje.",
     ),
     2: (
         "Novo cadastro · Empresa · {empresa}",
-        "Uma empresa criou uma conta no plano Grátis e confirmou o e-mail.",
+        "Uma empresa criou uma conta gratuita e confirmou o e-mail.",
         "Não pediu contato comercial: acompanhe o uso.",
     ),
     3: (
         "Novo cadastro · Dev/consultor · {empresa}",
-        "Um desenvolvedor ou consultor de automação criou uma conta no plano Grátis e confirmou o e-mail.",
+        "Um desenvolvedor ou consultor de automação criou uma conta gratuita e confirmou o e-mail.",
         "Possível parceiro, não cliente de serviço.",
     ),
     4: (
         "Novo cadastro · Pessoal/estudo · {empresa}",
-        "Uma pessoa criou uma conta no plano Grátis para uso pessoal ou estudo e confirmou o e-mail.",
+        "Uma pessoa criou uma conta gratuita para uso pessoal ou estudo e confirmou o e-mail.",
         "Não é cliente de serviço: só acompanhe se quiser.",
     ),
-    None: ("Novo cadastro grátis · {empresa}", "Uma nova empresa criou uma conta no plano Grátis e confirmou o e-mail.", None),
+    None: ("Novo cadastro grátis · {empresa}", "Uma nova empresa criou uma conta gratuita e confirmou o e-mail.", None),
 }
 
 

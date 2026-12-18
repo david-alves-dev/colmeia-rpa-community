@@ -82,8 +82,8 @@ def uso_do_plano(db: Session, cliente: Cliente) -> dict:
 
 def mensagem_de_limite(plano: Plano, limite: int) -> str:
     return (
-        f"Seu plano {plano.nome} permite até {limite} robôs e esse limite já foi atingido. "
-        "Fale com a Colmeia RPA para ampliar o plano ou contratar robôs adicionais."
+        f"Sua conta permite até {limite} {'robô' if limite == 1 else 'robôs'} (limite de uso justo) e esse limite já foi atingido. "
+        "Exclua um robô que não usa mais ou fale com a Colmeia RPA para ampliar o limite."
     )
 
 
